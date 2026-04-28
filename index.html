@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🎮 Coin Spin Game</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: radial-gradient(circle,#0f172a,#020617);
+  color:white;
+  text-align:center;
+}
+
+.card{
+  width:340px;
+  margin:40px auto;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(10px);
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 0 30px rgba(0,255,255,0.2);
+}
+
+h2{
+  margin-bottom:10px;
+}
+
+canvas{
+  margin:15px 0;
+  border-radius:50%;
+  background:#0f172a;
+  box-shadow:0 0 15px cyan;
+}
+
+button{
+  width:80%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.spin{
+  background:linear-gradient(45deg,#f97316,#ef4444);
+  color:white;
+}
+
+.refresh{
+  background:linear-gradient(45deg,#06b6d4,#22c55e);
+  color:white;
+}
+
+.balance{
+  font-size:18px;
+  margin-bottom:10px;
+  color:#22c55e;
+}
+
+.result{
+  margin-top:10px;
+  color:gold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>🎡 Coin Spin Game</h2>
+
+  <div class="balance">Balance: <span id="bal">0</span></div>
+
+  <canvas id="wheel" width="220" height="220"></canvas>
+
+  <button class="spin" onclick="spin()">🎡 SPIN</button>
+  <button class="refresh" onclick="load()">🔄 REFRESH</button>
+
+  <div class="result" id="res"></div>
+</div>
+
+<script>
+
+let tg = window.Telegram.WebApp
+tg.expand()
+
+let user = tg.initDataUnsafe?.user?.id || "test"
+
+// draw wheel
+function draw(){
+  let c = document.getElementById("wheel")
+  let ctx = c.getContext("2d")
+
+  let rewards = [10,20,50,100,0]
+  let colors = ["#22c55e","#06b6d4","#f97316","#ef4444","#64748b"]
+
+  let start = 0
+  let slice = (Math.PI*2)/rewards.length
+
+  rewards.forEach((r,i)=>{
+    ctx.beginPath()
+    ctx.moveTo(110,110)
+    ctx.fillStyle = colors[i]
+    ctx.arc(110,110,110,start,start+slice)
+    ctx.fill()
+    start += slice
+  })
+}
+
+draw()
+
+// load balance
+async function load(){
+  let r = await fetch("http://localhost:3000/balance/"+user)
+  let d = await r.json()
+  document.getElementById("bal").innerText = d.coin
+}
+
+load()
+
+// spin
+async function spin(){
+  let r = await fetch("http://localhost:3000/spin",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id:user})
+  })
+
+  let d = await r.json()
+
+  document.getElementById("res").innerText =
+    "🎁 You got: " + d.win + " coin"
+
+  load()
+}
+
+</script>
+
+</body>
+</html>
