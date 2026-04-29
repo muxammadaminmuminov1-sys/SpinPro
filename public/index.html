@@ -2,61 +2,123 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>PRO GAME</title>
-
+<title>Coin Game</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-body{margin:0;font-family:Arial;background:#0f172a;color:white;text-align:center}
+body{
+  margin:0;
+  font-family:Arial;
+  background:#050816;
+  color:white;
+}
 
-.top{padding:10px;background:#111827}
-.menu{position:fixed;bottom:0;width:100%;display:flex;justify-content:space-around;background:#111827;padding:10px}
-.tab{display:none;padding:20px}
+/* TOP BAR */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  background:#0f172a;
+  border-bottom:1px solid #1e293b;
+}
 
-button{padding:10px;margin:5px;border:none;border-radius:10px}
+.logo{
+  font-weight:bold;
+  color:#22d3ee;
+}
+
+.balance{
+  background:#111827;
+  padding:6px 12px;
+  border-radius:10px;
+  border:1px solid #22d3ee;
+}
+
+/* MAIN */
+.container{
+  padding:20px;
+  text-align:center;
+}
+
+/* BUTTONS */
+.btn{
+  padding:12px;
+  width:80%;
+  margin:10px;
+  border:none;
+  border-radius:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.spin{
+  background:linear-gradient(45deg,#f97316,#ef4444);
+  color:white;
+}
+
+.deposit{
+  background:linear-gradient(45deg,#22c55e,#06b6d4);
+}
+
+.admin{
+  background:linear-gradient(45deg,#8b5cf6,#ec4899);
+}
+
+/* BOTTOM MENU */
+.bottom{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  display:flex;
+  justify-content:space-around;
+  background:#0f172a;
+  padding:10px;
+  border-top:1px solid #1e293b;
+}
+
+.tab{
+  color:white;
+  font-size:12px;
+  text-align:center;
+}
+
+/* ICON STYLE */
+.coin{
+  color:#facc15;
+}
 </style>
 </head>
 
 <body>
 
+<!-- TOP -->
 <div class="top">
-💰 Balance: <span id="bal">0</span>
+  <div class="logo">
+    ⭐ MUXAMMADAMIN
+  </div>
+
+  <div class="balance">
+    💰 <span id="bal">0</span> COIN
+  </div>
 </div>
 
-<!-- GAMES -->
-<div id="games" class="tab">
-<h2>🎮 Games</h2>
-<button onclick="spin()">🎡 Spin (50)</button>
+<!-- MAIN -->
+<div class="container">
+
+  <h2>🎮 Coin Game</h2>
+
+  <button class="btn spin" onclick="spin()">🎡 SPIN</button>
+  <button class="btn deposit">➕ DEPOSIT</button>
+  <button class="btn admin">🔐 ADMIN</button>
+
 </div>
 
-<!-- REF -->
-<div id="ref" class="tab">
-<h2>👥 Referral</h2>
-<button onclick="getRef()">Get Link</button>
-<p id="link"></p>
-</div>
-
-<!-- WITHDRAW -->
-<div id="withdraw" class="tab">
-<h2>💸 Withdraw</h2>
-<input id="amt" placeholder="amount">
-<button onclick="withdraw()">Send</button>
-</div>
-
-<!-- ADMIN -->
-<div id="admin" class="tab">
-<h2>🔐 Admin Panel</h2>
-<input id="key" placeholder="admin key">
-<button onclick="loadUsers()">Load Users</button>
-<pre id="users"></pre>
-</div>
-
-<!-- MENU -->
-<div class="menu">
-<button onclick="openTab('games')">Games</button>
-<button onclick="openTab('ref')">Ref</button>
-<button onclick="openTab('withdraw')">Withdraw</button>
-<button onclick="openTab('admin')">Admin</button>
+<!-- BOTTOM MENU -->
+<div class="bottom">
+  <div class="tab">🎮 Games</div>
+  <div class="tab">👥 Referral</div>
+  <div class="tab">💸 Withdraw</div>
 </div>
 
 <script>
@@ -64,14 +126,9 @@ button{padding:10px;margin:5px;border:none;border-radius:10px}
 let tg = window.Telegram.WebApp
 tg.expand()
 
-let user = tg.initDataUnsafe?.user?.id || Date.now()
+let user = tg.initDataUnsafe?.user?.id || 123
 
 const API = "https://coin-game-umqa.onrender.com"
-
-function openTab(t){
-  document.querySelectorAll(".tab").forEach(x=>x.style.display="none")
-  document.getElementById(t).style.display="block"
-}
 
 // balance
 async function load(){
@@ -90,47 +147,9 @@ async function spin(){
   })
 
   let d = await r.json()
-  alert("Win: "+d.win)
+  alert("You got: " + d.win)
   load()
 }
-
-// referral
-async function getRef(){
-  let r = await fetch(`${API}/ref/${user}`)
-  let d = await r.json()
-  document.getElementById("link").innerText = d.link
-}
-
-// withdraw
-async function withdraw(){
-  let amount = document.getElementById("amt").value
-
-  let r = await fetch(`${API}/withdraw`,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({id:user,amount})
-  })
-
-  let d = await r.json()
-  alert(JSON.stringify(d))
-  load()
-}
-
-// admin
-async function loadUsers(){
-  let key = document.getElementById("key").value
-
-  let r = await fetch(`${API}/admin`,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({key})
-  })
-
-  let d = await r.json()
-  document.getElementById("users").innerText = JSON.stringify(d,null,2)
-}
-
-openTab("games")
 
 </script>
 
