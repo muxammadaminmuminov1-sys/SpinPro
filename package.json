@@ -1,19 +1,12 @@
 {
-  
-  "name": "coin-game",
-  "version": "1.0.0",
-  "description": "",
+  "name": "godmode-casino-webapp",
+  "version": "4.0.0",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.6",
-    "express": "^5.2.1",
-    "node-telegram-bot-api": "^0.67.0"
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "mongoose": "^8.23.1",
+    "node-telegram-bot-api": "^0.66.0"
   }
 }

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+
+<style>
+body{
+  font-family:Arial;
+  background:#0b0f1a;
+  color:white;
+  margin:0;
+}
+
+input,button{
+  padding:10px;
+  margin:5px;
+}
+
+.card{
+  background:#111827;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>👑 ADMIN PANEL</h2>
+
+<input id="key" placeholder="Admin Key">
+<button onclick="loadStats()">Stats</button>
+<button onclick="loadUsers()">Users</button>
+
+<div id="out"></div>
+
+<script>
+const API = window.location.origin
+
+async function loadStats(){
+  let r = await fetch(`${API}/admin/stats`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({key:document.getElementById("key").value})
+  })
+
+  let d = await r.json()
+
+  document.getElementById("out").innerHTML =
+  `Users: ${d.users} <br> Total Balance: ${d.totalBalance}`
+}
+
+async function loadUsers(){
+  let r = await fetch(`${API}/admin/users`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({key:document.getElementById("key").value})
+  })
+
+  let d = await r.json()
+
+  document.getElementById("out").innerHTML =
+  d.map(u=>`
+    <div class="card">
+      ID: ${u.userId}<br>
+      Balance: ${u.balance}
+      <br>
+      <input id="b${u.userId}" placeholder="new balance">
+      <button onclick="setBal('${u.userId}')">Set</button>
+    </div>
+  `).join("")
+}
+
+async function setBal(id){
+  let val = document.getElementById("b"+id).value
+
+  await fetch(`${API}/admin/set-balance`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      key:document.getElementById("key").value,
+      userId:id,
+      amount:Number(val)
+    })
+  })
+
+  alert("Updated")
+  loadUsers()
+}
+</script>
+
+</body>
+</html>
