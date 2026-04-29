@@ -25,9 +25,7 @@ body{
   box-shadow:0 0 30px rgba(0,255,255,0.2);
 }
 
-h2{
-  margin-bottom:10px;
-}
+h2{ margin-bottom:10px; }
 
 canvas{
   margin:15px 0;
@@ -44,11 +42,6 @@ button{
   border-radius:12px;
   cursor:pointer;
   font-weight:bold;
-  transition:0.2s;
-}
-
-button:hover{
-  transform:scale(1.05);
 }
 
 .spin{
@@ -94,9 +87,13 @@ button:hover{
 let tg = window.Telegram.WebApp
 tg.expand()
 
-let user = tg.initDataUnsafe?.user?.id || "test"
+// user id fix
+let user = tg.initDataUnsafe?.user?.id || Date.now()
 
-// draw wheel
+// 👉 RENDER URL
+const API = "https://coin-game-umqa.onrender.com"
+
+// wheel draw
 function draw(){
   let c = document.getElementById("wheel")
   let ctx = c.getContext("2d")
@@ -121,7 +118,7 @@ draw()
 
 // load balance
 async function load(){
-  let r = await fetch("http://localhost:3000/balance/"+user)
+  let r = await fetch(`${API}/balance/${user}`)
   let d = await r.json()
   document.getElementById("bal").innerText = d.coin
 }
@@ -130,7 +127,7 @@ load()
 
 // spin
 async function spin(){
-  let r = await fetch("http://localhost:3000/spin",{
+  let r = await fetch(`${API}/spin`,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({id:user})
