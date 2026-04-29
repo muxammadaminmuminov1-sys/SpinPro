@@ -3,40 +3,82 @@ const cors = require("cors")
 const path = require("path")
 
 const app = express()
-
 app.use(cors())
 app.use(express.json())
 
-// 👇 FRONTEND ULANADI
 app.use(express.static(path.join(__dirname, "public")))
 
-let balance = {}
+// USERS DB
+let users = {}
 
-function getBalance(id){
-  if(!balance[id]) balance[id] = 100
-  return balance[id]
+// ADMIN KEY
+const ADMIN_KEY = "12345ADMIN"
+
+// GET USER
+function getUser(id){
+  if(!users[id]){
+    users[id] = {
+      balance: 100,
+      ref: null
+    }
+  }
+  return users[id]
 }
 
-app.get("/balance/:id", (req,res)=>{
-  res.json({ coin: getBalance(req.params.id) })
+// BALANCE
+app.get("/balance/:id",(req,res)=>{
+  let user = getUser(req.params.id)
+  res.json({ coin: user.balance })
 })
 
-app.post("/spin", (req,res)=>{
-  let id = req.body.id
+// SPIN GAME (min 50)
+app.post("/spin",(req,res)=>{
+  let { id, bet } = req.body
+  let user = getUser(id)
 
-  let rewards = [10, 20, 50, 100, 0]
-  let win = rewards[Math.floor(Math.random() * rewards.length)]
+  if(bet < 50){
+    return res.json({ error:"Min bet 50" })
+  }
 
-  balance[id] = getBalance(id) + win
+  let win = Math.random() > 0.5 ? bet * 2 : 0
+  user.balance += win - bet
 
+  res.json({ win, balance: user.balance })
+})
+
+// REF LINK
+app.get("/ref/:id",(req,res)=>{
   res.json({
-    win,
-    balance: balance[id]
+    link: `https://t.me/YOUR_BOT?start=${req.params.id}`
   })
 })
 
-const PORT = process.env.PORT || 3000
+// WITHDRAW
+app.post("/withdraw",(req,res)=>{
+  let { id, amount } = req.body
+  let user = getUser(id)
 
-app.listen(PORT, ()=>{
-  console.log("🚀 Server ishladi", PORT)
+  if(amount < 100) return res.json({error:"Min 100"})
+  if(user.balance < amount) return res.json({error:"No balance"})
+
+  user.balance -= amount
+
+  res.json({
+    ok:true,
+    ton: amount / 1000
+  })
 })
+
+// ADMIN PANEL API
+app.post("/admin",(req,res)=>{
+  let { key } = req.body
+
+  if(key !== ADMIN_KEY){
+    return res.json({ error:"No access" })
+  }
+
+  res.json(users)
+})
+
+const PORT = process.env.PORT || 3000
+app.listen(PORT,()=>console.log("Server running",PORT))
