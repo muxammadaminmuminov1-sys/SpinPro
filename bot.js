@@ -13,17 +13,17 @@ if(!TOKEN){
 
 const bot = new TelegramBot(TOKEN, { polling: true })
 
-const URL = "https://YOUR-RENDER.onrender.com"
+const URL = "https://spinpro.onrender.com"
 
 require("dotenv").config()
 bot.onText(/\/start/, (msg)=>{
-  bot.sendMessage(msg.chat.id,"👑 FINAL BOSS CASINO",{
+  bot.sendMessage(msg.chat.id,"👑 SpinPro o'yinga xush kelibsiz!",{
     reply_markup:{
       inline_keyboard:[
         [{
-          text:"🚀 Enter FINAL BOSS",
+          text:"🚀 O'yinga kirish.",
           web_app: {
-  url: "https://your-app.onrender.com/"
+  url: "https://spinpro.onrender.com"
 }
         }]
       ]
