@@ -22,7 +22,9 @@ bot.onText(/\/start/, (msg)=>{
       inline_keyboard:[
         [{
           text:"🚀 Enter FINAL BOSS",
-          web_app:{url:URL}
+          web_app: {
+  url: "https://your-app.onrender.com/"
+}
         }]
       ]
     }
